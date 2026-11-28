@@ -1,0 +1,11 @@
+tcp_lat:
+    latency         =    16.4 us
+    msg_rate        =    60.9 K/sec
+    loc_send_bytes  =     122 KB
+    loc_recv_bytes  =     122 KB
+    loc_send_msgs   =  60,935 
+    loc_recv_msgs   =  60,934 
+    rem_send_bytes  =     122 KB
+    rem_recv_bytes  =     122 KB
+    rem_send_msgs   =  60,934 
+    rem_recv_msgs   =  60,934 
