@@ -1,13 +1,13 @@
-# Results: 20261129T005124Z
+# Results: 
 
-Mean over 5 repetitions ± 95% CI (Student t). CPU normalised to cores busy (32 logical CPUs).
+Mean over 5 repetitions ± 95% CI (Student t). CPU in cores busy, measured by each tool's own report, converted to cores (older run).
 
 
 ## Latency (median, µs)
 
-TCP, RDMA send and RDMA write are one-way; RDMA read is a full round trip.
+One-way, except RDMA read, which is a full round trip.
 
-| Size | TCP | RDMA send | RDMA write | RDMA read (RT) | TCP ÷ RDMA write |
+| Size | TCP (netperf TCP_RR) | RDMA send (busy-poll) | RDMA write | RDMA read (round trip) | TCP ÷ RDMA write |
 |---|---|---|---|---|---|
 | 64 B | 20.50 ± 0.44 | 2.28 ± 0.02 | 2.21 ± 0.01 | 4.11 ± 0.05 | 9.3× |
 | 256 B | 21.50 ± 0.44 | 3.05 ± 0.02 | 3.00 ± 0.05 | 4.28 ± 0.02 | 7.2× |
@@ -31,29 +31,27 @@ TCP, RDMA send and RDMA write are one-way; RDMA read is a full round trip.
 | 256 KB | 24.24 ± 0.12 | 24.51 ± 0.00 | 24.51 ± 0.00 | 24.51 ± 0.00 | 1.0× |
 | 1 MB | 24.28 ± 0.30 | 24.51 ± 0.00 | 24.51 ± 0.00 | 24.51 ± 0.00 | 1.0× |
 
-## CPU during throughput tests (cores busy, system-wide)
+## CPU during throughput tests (cores busy)
 
-RDMA sender figure is perftest's default busy-polling loop (≈ one core spinning), not the cost of moving data; perftest does not report the passive RDMA receiver.
+Busy-poll RDMA spins one core by design; event mode sleeps until the NIC signals completions, so it shows the cost of the data path.
 
-| Size | TCP sender | TCP receiver | RDMA write sender (poll) |
-|---|---|---|---|
-| 64 B | 1.16 ± 0.03 | 0.38 ± 0.06 | 1.00 ± 0.00 |
-| 256 B | 1.19 ± 0.06 | 0.42 ± 0.22 | 1.00 ± 0.00 |
-| 1 KB | 1.03 ± 0.03 | 0.43 ± 0.13 | 1.00 ± 0.00 |
-| 4 KB | 1.10 ± 0.04 | 1.20 ± 0.05 | 1.00 ± 0.00 |
-| 16 KB | 0.91 ± 0.04 | 1.61 ± 0.32 | 1.00 ± 0.00 |
-| 64 KB | 0.86 ± 0.14 | 1.77 ± 0.61 | 1.00 ± 0.00 |
-| 256 KB | 0.83 ± 0.06 | 1.70 ± 0.48 | 1.00 ± 0.00 |
-| 1 MB | 0.79 ± 0.08 | 1.59 ± 0.46 | 1.00 ± 0.00 |
-
-## Parallel flows (Gbit/s)
-
-iperf3 CPU is per-process (100% = one core).
-
-| Flows | TCP (iperf3) | RDMA write (64 KB) | iperf3 sender CPU % | iperf3 receiver CPU % |
+| Size | TCP sender | TCP receiver | RDMA write (busy-poll) sender | RDMA write (busy-poll) receiver |
 |---|---|---|---|---|
-| 1 | 22.60 ± 0.75 | 24.50 ± 0.00 | 48.8 ± 2.2 | 5.9 ± 0.0 |
-| 2 | 22.33 ± 0.54 | 24.50 ± 0.00 | 47.1 ± 1.0 | 99.1 ± 0.0 |
-| 4 | 22.20 ± 2.38 | 24.50 ± 0.00 | 51.5 ± 6.2 | 98.0 ± 2.9 |
-| 8 | 20.96 ± 1.58 | 24.50 ± 0.00 | 50.2 ± 3.5 | 99.0 ± 0.2 |
-| 16 | 20.92 ± 1.45 | 24.50 ± 0.00 | 52.7 ± 3.0 | 99.1 ± 0.1 |
+| 64 B | 1.16 ± 0.03 | 0.38 ± 0.06 | 1.00 ± 0.00 | – |
+| 256 B | 1.19 ± 0.06 | 0.42 ± 0.22 | 1.00 ± 0.00 | – |
+| 1 KB | 1.03 ± 0.03 | 0.43 ± 0.13 | 1.00 ± 0.00 | – |
+| 4 KB | 1.10 ± 0.04 | 1.20 ± 0.05 | 1.00 ± 0.00 | – |
+| 16 KB | 0.91 ± 0.04 | 1.61 ± 0.32 | 1.00 ± 0.00 | – |
+| 64 KB | 0.86 ± 0.14 | 1.77 ± 0.61 | 1.00 ± 0.00 | – |
+| 256 KB | 0.83 ± 0.06 | 1.70 ± 0.48 | 1.00 ± 0.00 | – |
+| 1 MB | 0.79 ± 0.08 | 1.59 ± 0.46 | 1.00 ± 0.00 | – |
+
+## Parallel flows
+
+| Flows | TCP, one iperf3 process per flow Gbit/s | sender cores | receiver cores | RDMA write QPs (64 KB) Gbit/s | sender cores | receiver cores |
+|---|---|---|---|---|---|---|
+| 1 | 22.60 ± 0.75 | 0.49 ± 0.02 | 0.06 ± 0.00 | 24.50 ± 0.00 | 1.00 ± 0.00 | – |
+| 2 | 22.33 ± 0.54 | 0.47 ± 0.01 | 0.99 ± 0.00 | 24.50 ± 0.00 | 1.00 ± 0.00 | – |
+| 4 | 22.20 ± 2.38 | 0.51 ± 0.06 | 0.98 ± 0.03 | 24.50 ± 0.00 | 1.00 ± 0.00 | – |
+| 8 | 20.96 ± 1.58 | 0.50 ± 0.04 | 0.99 ± 0.00 | 24.50 ± 0.00 | 1.00 ± 0.00 | – |
+| 16 | 20.92 ± 1.45 | 0.53 ± 0.03 | 0.99 ± 0.00 | 24.50 ± 0.00 | 1.00 ± 0.00 | – |

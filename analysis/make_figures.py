@@ -98,6 +98,17 @@ def fmt(st, key, d=2):
     return f"{m:.{d}f}" if math.isnan(ci) else f"{m:.{d}f} ± {ci:.{d}f}"
 
 
+def both(d):
+    return "tcp" in d and "write" in d
+
+
+def ratio(num, den, key):
+    try:
+        return f"{num.loc[key, 'mean'] / den.loc[key, 'mean']:.1f}×"
+    except KeyError:
+        return "–"
+
+
 def cpu_cores(df, N):
     """Add sender/receiver cores columns, choosing the best measurement available."""
     df = df.copy()
@@ -119,7 +130,7 @@ def main(resdir):
     df, cpu_method = cpu_cores(raw, N)
     figs = resdir / "figures"
     figs.mkdir(exist_ok=True)
-    sizes = sorted(sel(df, "tcp_rr").value.unique())
+    sizes = sorted(df[df.param == "size"].value.unique())
     reps = int(df.rep.max())
     md = [f"# Results: {resdir.name}\n",
           f"Mean over {reps} repetitions ± 95% CI (Student t). "
@@ -147,12 +158,11 @@ def main(resdir):
     names = {k: label for k, _, label, *_ in L}
     md += ["\n## Latency (median, µs)\n",
            "One-way, except RDMA read, which is a full round trip.\n",
-           "| Size | " + " | ".join(names[k] for k in cols) + " | TCP ÷ RDMA write |",
-           "|---" * (len(cols) + 2) + "|"]
+           "| Size | " + " | ".join(names[k] for k in cols) + (" | TCP ÷ RDMA write |" if both(lat) else " |"),
+           "|---" * (len(cols) + 1 + both(lat)) + "|"]
     for s in sizes:
-        ratio = lat["tcp"].loc[s, "mean"] / lat["write"].loc[s, "mean"]
         md.append(f"| {size_label(s)} | " + " | ".join(fmt(lat[k], s) for k in cols)
-                  + f" | {ratio:.1f}× |")
+                  + (f" | {ratio(lat['tcp'], lat['write'], s)} |" if both(lat) else " |"))
 
     # ---- 2. Bandwidth vs size ----------------------------------------------
     B = [("tcp", "tcp_stream", "TCP"), ("send", "ib_send_bw", "RDMA send"),
@@ -162,8 +172,10 @@ def main(resdir):
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
     ax.axhline(LINE_RATE, color=TEXT2, ls=":", lw=1.2)
     ax.text(sizes[0], LINE_RATE + 0.5, "25 GbE line rate", color=TEXT2, fontsize=9)
-    line(ax, bw["tcp"], C["tcp"], "TCP (netperf TCP_STREAM)")
-    line(ax, bw["write"], C["write"], "RDMA write", marker="^")
+    if "tcp" in bw:
+        line(ax, bw["tcp"], C["tcp"], "TCP (netperf TCP_STREAM)")
+    if "write" in bw:
+        line(ax, bw["write"], C["write"], "RDMA write", marker="^")
     ax.set_ylim(0, 27)
     size_axis(ax, sizes)
     ax.set_ylabel("Throughput (Gbit/s)")
@@ -174,12 +186,11 @@ def main(resdir):
     cols = [k for k, *_ in B if k in bw]
     names = {k: label for k, _, label in B}
     md += ["\n## Throughput (Gbit/s, single flow / single QP)\n",
-           "| Size | " + " | ".join(names[k] for k in cols) + " | RDMA write ÷ TCP |",
-           "|---" * (len(cols) + 2) + "|"]
+           "| Size | " + " | ".join(names[k] for k in cols) + (" | RDMA write ÷ TCP |" if both(bw) else " |"),
+           "|---" * (len(cols) + 1 + both(bw)) + "|"]
     for s in sizes:
-        ratio = bw["write"].loc[s, "mean"] / bw["tcp"].loc[s, "mean"]
         md.append(f"| {size_label(s)} | " + " | ".join(fmt(bw[k], s) for k in cols)
-                  + f" | {ratio:.1f}× |")
+                  + (f" | {ratio(bw['write'], bw['tcp'], s)} |" if both(bw) else " |"))
 
     # ---- 3. CPU during throughput tests (small multiples: sender | receiver) ----
     P = [("tcp", "tcp_stream", "TCP", C["tcp"], "-", "o"),

@@ -23,8 +23,9 @@ iperf_multi() {
   local p="$1" base="$2" pids=() i
   cpu_mark "$base.json.cpu" begin
   for i in $(seq 0 $((p - 1))); do
+    # -A pins flow i to core CORE+i on both ends (unpinned runs were bimodal: ~21.7 or ~24.2 Gb/s)
     iperf3 -c "$SERVER_IP" -B "$CLIENT_IP" -p $((IPERF_PORT + i)) -t "$DURATION" -J \
-        > "$base.f$i.json" &
+        -A $((CORE + i)),$((CORE + i)) > "$base.f$i.json" &
     pids+=($!)
   done
   wait "${pids[@]}" || echo "[tcp] iperf3 FAILED: $base"
@@ -60,7 +61,8 @@ for rep in $(seq 1 "$REPS"); do
       # Original method (one iperf3 process, -P streams), kept to show the tool bottleneck
       f="$out/tcp__iperf3_single__P${p}__r${rep}.json"
       cpu_mark "$f.cpu" begin
-      iperf3 -c "$SERVER_IP" -B "$CLIENT_IP" -p "$IPERF_PORT" -P "$p" -t "$DURATION" -J > "$f" \
+      iperf3 -c "$SERVER_IP" -B "$CLIENT_IP" -p "$IPERF_PORT" -P "$p" -t "$DURATION" -J \
+          -A "$CORE,$CORE" > "$f" \
           || echo "[tcp] iperf3 FAILED: $f"
       cpu_mark "$f.cpu" end
     fi
