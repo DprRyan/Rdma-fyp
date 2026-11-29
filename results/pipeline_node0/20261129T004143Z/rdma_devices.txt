@@ -1,0 +1,3 @@
+role dev port gid_idx gid link_layer ip
+client mlx5_2 1 3 0000:0000:0000:0000:0000:ffff:0a0a:0101 Ethernet 10.10.1.1
+server mlx5_2 1 3 0000:0000:0000:0000:0000:ffff:0a0a:0102 Ethernet 10.10.1.2

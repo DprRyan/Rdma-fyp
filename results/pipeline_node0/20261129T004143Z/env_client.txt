@@ -1,0 +1,255 @@
+
+===== date =====
+Sun Nov 29 12:41:48 AM UTC 2026
+
+===== host =====
+amd217.utah.cloudlab.us
+Linux node0.rdma-bringup-2.surrey-rdma-fyp-pg0.utah.cloudlab.us 5.15.0-203-generic #213-Ubuntu SMP Fri Oct 23 13:21:06 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+
+===== cpu =====
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           43 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  32
+On-line CPU(s) list:                     0-31
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 7302P 16-Core Processor
+CPU family:                              23
+Model:                                   49
+Thread(s) per core:                      2
+Core(s) per socket:                      16
+Socket(s):                               1
+Stepping:                                0
+BogoMIPS:                                5988.53
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpb cat_l3 cdp_l3 hw_pstate ssbd mba ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 cqm rdt_a rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local clzero irperf xsaveerptr rdpru wbnoinvd amd_ppin arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif v_spec_ctrl umip rdpid overflow_recov succor smca sme sev sev_es ibpb_exit_to_user
+Virtualization:                          AMD-V
+L1d cache:                               512 KiB (16 instances)
+L1i cache:                               512 KiB (16 instances)
+L2 cache:                                8 MiB (16 instances)
+L3 cache:                                128 MiB (8 instances)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-31
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; untrained return thunk; SMT enabled with STIBP protection
+Vulnerability Spec rstack overflow:      Mitigation; safe RET
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl and seccomp
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Retpolines; IBPB conditional; STIBP always-on; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Mitigation; IBPB before exit to userspace
+
+===== numa =====
+available: 1 nodes (0)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+node 0 size: 128407 MB
+node 0 free: 123997 MB
+node distances:
+node   0 
+  0:  10 
+
+===== memory =====
+               total        used        free      shared  buff/cache   available
+Mem:           125Gi       2.0Gi       121Gi       5.0Mi       2.3Gi       122Gi
+Swap:          8.0Gi          0B       8.0Gi
+
+===== governor =====
+
+===== netdev =====
+4: enp65s0f0np0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9000 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 0c:42:a1:dd:57:c0 brd ff:ff:ff:ff:ff:ff promiscuity 0 minmtu 68 maxmtu 9978 addrgenmode eui64 numtxqueues 512 numrxqueues 64 gso_max_size 65536 gso_max_segs 65535 portname p0 switchid c057dd0003a1420c parentbus pci parentdev 0000:41:00.0 
+
+===== driver =====
+driver: mlx5_core
+version: 5.15.0-203-generic
+firmware-version: 16.28.4512 (DEL0000000015)
+expansion-rom-version: 
+bus-info: 0000:41:00.0
+supports-statistics: yes
+supports-test: yes
+supports-eeprom-access: no
+supports-register-dump: no
+supports-priv-flags: yes
+
+===== link_speed =====
+netlink error: Operation not permitted
+	Speed: 25000Mb/s
+	Duplex: Full
+
+===== offloads =====
+Features for enp65s0f0np0:
+rx-checksumming: on
+tx-checksumming: on
+	tx-checksum-ipv4: off [fixed]
+	tx-checksum-ip-generic: on
+	tx-checksum-ipv6: off [fixed]
+	tx-checksum-fcoe-crc: off [fixed]
+	tx-checksum-sctp: off [fixed]
+scatter-gather: on
+	tx-scatter-gather: on
+	tx-scatter-gather-fraglist: off [fixed]
+tcp-segmentation-offload: on
+	tx-tcp-segmentation: on
+	tx-tcp-ecn-segmentation: off [fixed]
+	tx-tcp-mangleid-segmentation: off
+	tx-tcp6-segmentation: on
+generic-segmentation-offload: on
+generic-receive-offload: on
+large-receive-offload: off
+rx-vlan-offload: on
+tx-vlan-offload: on
+ntuple-filters: off
+receive-hashing: on
+highdma: on [fixed]
+rx-vlan-filter: on
+vlan-challenged: off [fixed]
+tx-lockless: off [fixed]
+netns-local: off [fixed]
+tx-gso-robust: off [fixed]
+tx-fcoe-segmentation: off [fixed]
+tx-gre-segmentation: on
+tx-gre-csum-segmentation: on
+tx-ipxip4-segmentation: on
+tx-ipxip6-segmentation: on
+tx-udp_tnl-segmentation: on
+tx-udp_tnl-csum-segmentation: on
+tx-gso-partial: on
+tx-tunnel-remcsum-segmentation: off [fixed]
+tx-sctp-segmentation: off [fixed]
+tx-esp-segmentation: off [fixed]
+tx-udp-segmentation: on
+tx-gso-list: off [fixed]
+fcoe-mtu: off [fixed]
+tx-nocache-copy: off
+loopback: off [fixed]
+rx-fcs: off
+rx-all: off
+tx-vlan-stag-hw-insert: on
+rx-vlan-stag-hw-parse: off [fixed]
+rx-vlan-stag-filter: on [fixed]
+l2-fwd-offload: off [fixed]
+hw-tc-offload: on
+esp-hw-offload: off [fixed]
+esp-tx-csum-hw-offload: off [fixed]
+rx-udp_tunnel-port-offload: on
+tls-hw-tx-offload: off [fixed]
+tls-hw-rx-offload: off [fixed]
+rx-gro-hw: off [fixed]
+tls-hw-record: off [fixed]
+rx-gro-list: off
+macsec-hw-offload: off [fixed]
+rx-udp-gro-forwarding: off
+hsr-tag-ins-offload: off [fixed]
+hsr-tag-rm-offload: off [fixed]
+hsr-fwd-offload: off [fixed]
+hsr-dup-offload: off [fixed]
+
+===== rdma_links =====
+link mlx5_0/1 state ACTIVE physical_state LINK_UP netdev eno33np0 
+link mlx5_1/1 state DOWN physical_state DISABLED netdev eno34np1 
+link mlx5_2/1 state ACTIVE physical_state LINK_UP netdev enp65s0f0np0 
+link mlx5_3/1 state DOWN physical_state DISABLED netdev enp65s0f1np1 
+
+===== ibv_devinfo =====
+hca_id:	mlx5_0
+	transport:			InfiniBand (0)
+	fw_ver:				16.28.4512
+	node_guid:			1c34:da03:0072:ecee
+	sys_image_guid:			1c34:da03:0072:ecee
+	vendor_id:			0x02c9
+	vendor_part_id:			4119
+	hw_ver:				0x0
+	board_id:			DEL0000000016
+	phys_port_cnt:			1
+	max_mr_size:			0xffffffffffffffff
+	page_size_cap:			0xfffffffffffff000
+	max_qp:				262144
+	max_qp_wr:			32768
+	device_cap_flags:		0xed721c36
+					BAD_PKEY_CNTR
+					BAD_QKEY_CNTR
+					AUTO_PATH_MIG
+					CHANGE_PHY_PORT
+					PORT_ACTIVE_EVENT
+					SYS_IMAGE_GUID
+					RC_RNR_NAK_GEN
+					MEM_WINDOW
+					XRC
+					MEM_MGT_EXTENSIONS
+					MEM_WINDOW_TYPE_2B
+					RAW_IP_CSUM
+					MANAGED_FLOW_STEERING
+					Unknown flags: 0xC8400000
+	max_sge:			30
+	max_sge_rd:			30
+	max_cq:				16777216
+	max_cqe:			4194303
+	max_mr:				16777216
+	max_pd:				16777216
+	max_qp_rd_atom:			16
+	max_ee_rd_atom:			0
+	max_res_rd_atom:		4194304
+	max_qp_init_rd_atom:		16
+	max_ee_init_rd_atom:		0
+	atomic_cap:			ATOMIC_HCA (1)
+	max_ee:				0
+	max_rdd:			0
+	max_mw:				16777216
+	max_raw_ipv6_qp:		0
+	max_raw_ethy_qp:		0
+	max_mcast_grp:			2097152
+	max_mcast_qp_attach:		240
+	max_total_mcast_qp_attach:	503316480
+	max_ah:				2147483647
+	max_fmr:			0
+	max_srq:			8388608
+	max_srq_wr:			32767
+	max_srq_sge:			31
+	max_pkeys:			128
+	local_ca_ack_delay:		16
+	general_odp_caps:
+					ODP_SUPPORT
+					ODP_SUPPORT_IMPLICIT
+	rc_odp_caps:
+					SUPPORT_SEND
+					SUPPORT_RECV
+					SUPPORT_WRITE
+					SUPPORT_READ
+					SUPPORT_SRQ
+	uc_odp_caps:
+					NO SUPPORT
+	ud_odp_caps:
+					SUPPORT_SEND
+	xrc_odp_caps:
+					SUPPORT_SEND
+					SUPPORT_WRITE
+					SUPPORT_READ
+					SUPPORT_SRQ
+	completion timestamp_mask:			0x7fffffffffffffff
+	hca_core_clock:			156250kHZ
+	raw packet caps:
+					C-VLAN stripping offload
+					Scatter FCS offload
+					IP csum offload
+
+===== tcp_sysctl =====
+net.ipv4.tcp_congestion_control = cubic
+net.ipv4.tcp_rmem = 4096	131072	6291456
+net.ipv4.tcp_wmem = 4096	16384	4194304
+net.core.rmem_max = 212992
+net.core.wmem_max = 212992
+
+===== packages =====
+iperf3 3.9-1+deb11u1ubuntu0.1
+netperf 2.7.0-0.1
+perftest 4.4+0.37-1
+rdma-core 39.0-1

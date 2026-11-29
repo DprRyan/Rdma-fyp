@@ -1,0 +1,68 @@
+tcp_lat:
+    latency  =  17.7 us
+tcp_lat:
+    latency  =  16.8 us
+tcp_lat:
+    latency  =  17.3 us
+tcp_lat:
+    latency  =  16.7 us
+tcp_lat:
+    latency  =  16.8 us
+tcp_lat:
+    latency  =  17.4 us
+tcp_lat:
+    latency  =  17.8 us
+tcp_lat:
+    latency  =  17.5 us
+tcp_lat:
+    latency  =  17.7 us
+tcp_lat:
+    latency  =  17.5 us
+tcp_lat:
+    latency  =  18.2 us
+tcp_lat:
+    latency  =  18 us
+tcp_lat:
+    latency  =  20.8 us
+tcp_lat:
+    latency  =  27.4 us
+tcp_lat:
+    latency  =  31 us
+tcp_lat:
+    latency  =  50.7 us
+tcp_lat:
+    latency  =  89.8 us
+tcp_bw:
+    bw  =  962 KB/sec
+tcp_bw:
+    bw  =  1.92 MB/sec
+tcp_bw:
+    bw  =  3.82 MB/sec
+tcp_bw:
+    bw  =  7.53 MB/sec
+tcp_bw:
+    bw  =  15.1 MB/sec
+tcp_bw:
+    bw  =  29.2 MB/sec
+tcp_bw:
+    bw  =  55.8 MB/sec
+tcp_bw:
+    bw  =  115 MB/sec
+tcp_bw:
+    bw  =  217 MB/sec
+tcp_bw:
+    bw  =  411 MB/sec
+tcp_bw:
+    bw  =  713 MB/sec
+tcp_bw:
+    bw  =  1,000 MB/sec
+tcp_bw:
+    bw  =  1.65 GB/sec
+tcp_bw:
+    bw  =  2.09 GB/sec
+tcp_bw:
+    bw  =  2.54 GB/sec
+tcp_bw:
+    bw  =  3.07 GB/sec
+tcp_bw:
+    bw  =  3.05 GB/sec

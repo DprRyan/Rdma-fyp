@@ -1,0 +1,15 @@
+timestamp=20261129T004143Z
+args=--quick
+git_commit=f1c692fc709c88fc73fd091b495345cd8c0de296
+CLIENT_IP=10.10.1.1
+CORE=2
+DURATION=3
+LAT_ITERS=1000
+PARALLEL='1 4'
+RDMA_BW_TESTS='ib_send_bw ib_write_bw ib_read_bw'
+RDMA_LAT_TESTS='ib_send_lat ib_write_lat ib_read_lat'
+RDMA_TCP_PORT=18515
+REPS=1
+SERVER_HOST=amd213.utah.cloudlab.us
+SERVER_IP=10.10.1.2
+SIZES='64 4096 65536'
