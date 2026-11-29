@@ -4,7 +4,7 @@
 Usage: make_figures.py <results-dir>
 
 Reads  <results-dir>/results.csv (written by parse_results.py) and
-       <results-dir>/env_client.txt (for the logical CPU count).
+       <results-dir>/env_client.txt (logical CPU count, for older runs only).
 Writes <results-dir>/figures/*.png and <results-dir>/report_tables.md
 
 Conventions
@@ -12,9 +12,11 @@ Conventions
   * Latency is ONE-WAY for TCP_RR (netperf RTT halved by the parser) and for
     ib_send_lat / ib_write_lat (perftest reports RTT/2). ib_read_lat is a full
     round trip by nature (request out, data back) and is labelled as such.
-  * CPU is normalised to "cores busy". netperf LOCAL/REMOTE_CPU_UTIL and
-    perftest --cpu_util are system-wide percentages, so cores = pct/100 * NCPU.
-    iperf3's host/remote_total are per-process percentages (100 = one core).
+  * CPU is in cores busy (1.0 = one logical CPU). Runs with cpusnap sidecars use
+    the /proc/stat measurement on both ends (same method for every tool);
+    older runs fall back to each tool's own report, converted to cores.
+  * Figures and tables only include the tests present in the run, so this works
+    for older runs (no event-mode or single-process iperf3 tests) too.
 """
 import math
 import re
@@ -27,7 +29,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from scipy.stats import t as tdist
 
-# Categorical slots, fixed order; colour follows the entity in every figure.
+# Categorical slots in fixed order; colour follows the entity in every figure.
 C = {"write": "#257de0", "tcp": "#f47230", "send": "#00b894", "read": "#f2a600"}
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 LINE_RATE = 25.0
@@ -50,7 +52,8 @@ def ncpu(resdir):
 
 
 def stats(df, col):
-    g = df.groupby("value")[col]
+    d = df.dropna(subset=[col])
+    g = d.groupby("value")[col]
     out = g.agg(["mean", "std", "count"])
     out["ci"] = [tdist.ppf(0.975, n - 1) * s / math.sqrt(n) if n > 1 else math.nan
                  for s, n in zip(out["std"], out["count"])]
@@ -59,6 +62,10 @@ def stats(df, col):
 
 def sel(df, test, param="size"):
     return df[(df.test == test) & (df.param == param)]
+
+
+def has(df, test, param="size"):
+    return len(sel(df, test, param)) > 0
 
 
 def size_label(b):
@@ -76,42 +83,59 @@ def size_axis(ax, sizes):
     ax.set_xlabel("Message size")
 
 
-def line(ax, s, color, label, ls="-", marker="o", end_label=True):
+def line(ax, s, color, label, ls="-", marker="o", end_label=False):
     ax.errorbar(s.index, s["mean"], yerr=s["ci"], color=color, ls=ls, marker=marker,
                 capsize=3, label=label)
-    if not end_label:
-        return
-    x, y = s.index[-1], s["mean"].iloc[-1]
-    ax.annotate(label, (x, y), xytext=(6, 0), textcoords="offset points",
-                va="center", color=TEXT, fontsize=9)
+    if end_label:
+        ax.annotate(label, (s.index[-1], s["mean"].iloc[-1]), xytext=(6, 0),
+                    textcoords="offset points", va="center", color=TEXT, fontsize=9)
 
 
-def fmt(m, ci, d=2):
+def fmt(st, key, d=2):
+    if st is None or key not in st.index:
+        return "–"
+    m, ci = st.loc[key, "mean"], st.loc[key, "ci"]
     return f"{m:.{d}f}" if math.isnan(ci) else f"{m:.{d}f} ± {ci:.{d}f}"
+
+
+def cpu_cores(df, N):
+    """Add sender/receiver cores columns, choosing the best measurement available."""
+    df = df.copy()
+    if "cpu_client_cores" in df and df["cpu_client_cores"].notna().any():
+        df["snd"], df["rcv"] = df["cpu_client_cores"], df["cpu_server_cores"]
+        return df, "/proc/stat on both ends (same method for every test)"
+    if "cpu_tool_local_cores" in df:
+        df["snd"], df["rcv"] = df["cpu_tool_local_cores"], df.get("cpu_tool_remote_cores")
+        return df, "each tool's own report, converted to cores"
+    k = df.test.str.startswith("iperf3").map({True: 1 / 100, False: N / 100})  # iperf3: per-process %
+    df["snd"], df["rcv"] = df.cpu_local_pct * k, df.cpu_remote_pct * k
+    return df, "each tool's own report, converted to cores (older run)"
 
 
 def main(resdir):
     resdir = Path(resdir)
-    df = pd.read_csv(resdir / "results.csv")
+    raw = pd.read_csv(resdir / "results.csv")
+    N = ncpu(resdir)
+    df, cpu_method = cpu_cores(raw, N)
     figs = resdir / "figures"
     figs.mkdir(exist_ok=True)
-    N = ncpu(resdir)
     sizes = sorted(sel(df, "tcp_rr").value.unique())
     reps = int(df.rep.max())
     md = [f"# Results: {resdir.name}\n",
           f"Mean over {reps} repetitions ± 95% CI (Student t). "
-          f"CPU normalised to cores busy ({N} logical CPUs).\n"]
+          f"CPU in cores busy, measured by {cpu_method}.\n"]
 
     # ---- 1. Latency vs size -------------------------------------------------
-    lat = {"tcp": stats(sel(df, "tcp_rr"), "lat_p50_us"),
-           "send": stats(sel(df, "ib_send_lat"), "lat_p50_us"),
-           "write": stats(sel(df, "ib_write_lat"), "lat_p50_us"),
-           "read": stats(sel(df, "ib_read_lat"), "lat_p50_us")}
+    L = [("tcp", "tcp_rr", "TCP (netperf TCP_RR)", C["tcp"], "-", "o"),
+         ("send", "ib_send_lat", "RDMA send (busy-poll)", C["send"], "-", "s"),
+         ("send_ev", "ib_send_ev_lat", "RDMA send (events)", C["send"], ":", "s"),
+         ("write", "ib_write_lat", "RDMA write", C["write"], "-", "^"),
+         ("read", "ib_read_lat", "RDMA read (round trip)", C["read"], "--", "D")]
+    lat = {k: stats(sel(df, t), "lat_p50_us") for k, t, *_ in L if has(df, t)}
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
-    line(ax, lat["tcp"], C["tcp"], "TCP (netperf TCP_RR)", end_label=False)
-    line(ax, lat["send"], C["send"], "RDMA send", marker="s", end_label=False)
-    line(ax, lat["write"], C["write"], "RDMA write", marker="^", end_label=False)
-    line(ax, lat["read"], C["read"], "RDMA read (round trip)", ls="--", marker="D", end_label=False)
+    for k, t, label, col, ls, mk in L:
+        if k in lat:
+            line(ax, lat[k], col, label, ls=ls, marker=mk)
     ax.set_yscale("log")
     size_axis(ax, sizes)
     ax.set_ylabel("Median latency (µs, one-way)")
@@ -119,25 +143,27 @@ def main(resdir):
     ax.legend(loc="upper left", fontsize=9)
     fig.savefig(figs / "latency_vs_size.png"); plt.close(fig)
 
+    cols = [k for k, *_ in L if k in lat]
+    names = {k: label for k, _, label, *_ in L}
     md += ["\n## Latency (median, µs)\n",
-           "TCP, RDMA send and RDMA write are one-way; RDMA read is a full round trip.\n",
-           "| Size | TCP | RDMA send | RDMA write | RDMA read (RT) | TCP ÷ RDMA write |",
-           "|---|---|---|---|---|---|"]
+           "One-way, except RDMA read, which is a full round trip.\n",
+           "| Size | " + " | ".join(names[k] for k in cols) + " | TCP ÷ RDMA write |",
+           "|---" * (len(cols) + 2) + "|"]
     for s in sizes:
-        r = [fmt(lat[k].loc[s, "mean"], lat[k].loc[s, "ci"]) for k in ("tcp", "send", "write", "read")]
         ratio = lat["tcp"].loc[s, "mean"] / lat["write"].loc[s, "mean"]
-        md.append(f"| {size_label(s)} | " + " | ".join(r) + f" | {ratio:.1f}× |")
+        md.append(f"| {size_label(s)} | " + " | ".join(fmt(lat[k], s) for k in cols)
+                  + f" | {ratio:.1f}× |")
 
     # ---- 2. Bandwidth vs size ----------------------------------------------
-    bw = {"tcp": stats(sel(df, "tcp_stream"), "bw_gbps"),
-          "send": stats(sel(df, "ib_send_bw"), "bw_gbps"),
-          "write": stats(sel(df, "ib_write_bw"), "bw_gbps"),
-          "read": stats(sel(df, "ib_read_bw"), "bw_gbps")}
+    B = [("tcp", "tcp_stream", "TCP"), ("send", "ib_send_bw", "RDMA send"),
+         ("send_ev", "ib_send_ev_bw", "RDMA send (events)"),
+         ("write", "ib_write_bw", "RDMA write"), ("read", "ib_read_bw", "RDMA read")]
+    bw = {k: stats(sel(df, t), "bw_gbps") for k, t, _ in B if has(df, t)}
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
     ax.axhline(LINE_RATE, color=TEXT2, ls=":", lw=1.2)
     ax.text(sizes[0], LINE_RATE + 0.5, "25 GbE line rate", color=TEXT2, fontsize=9)
-    line(ax, bw["tcp"], C["tcp"], "TCP (netperf TCP_STREAM)", end_label=False)
-    line(ax, bw["write"], C["write"], "RDMA write", marker="^", end_label=False)
+    line(ax, bw["tcp"], C["tcp"], "TCP (netperf TCP_STREAM)")
+    line(ax, bw["write"], C["write"], "RDMA write", marker="^")
     ax.set_ylim(0, 27)
     size_axis(ax, sizes)
     ax.set_ylabel("Throughput (Gbit/s)")
@@ -145,67 +171,88 @@ def main(resdir):
     ax.legend(loc="lower right", fontsize=9)
     fig.savefig(figs / "bandwidth_vs_size.png"); plt.close(fig)
 
+    cols = [k for k, *_ in B if k in bw]
+    names = {k: label for k, _, label in B}
     md += ["\n## Throughput (Gbit/s, single flow / single QP)\n",
-           "| Size | TCP | RDMA send | RDMA write | RDMA read | RDMA write ÷ TCP |",
-           "|---|---|---|---|---|---|"]
+           "| Size | " + " | ".join(names[k] for k in cols) + " | RDMA write ÷ TCP |",
+           "|---" * (len(cols) + 2) + "|"]
     for s in sizes:
-        r = [fmt(bw[k].loc[s, "mean"], bw[k].loc[s, "ci"]) for k in ("tcp", "send", "write", "read")]
         ratio = bw["write"].loc[s, "mean"] / bw["tcp"].loc[s, "mean"]
-        md.append(f"| {size_label(s)} | " + " | ".join(r) + f" | {ratio:.1f}× |")
+        md.append(f"| {size_label(s)} | " + " | ".join(fmt(bw[k], s) for k in cols)
+                  + f" | {ratio:.1f}× |")
 
-    # ---- 3. CPU during bandwidth tests ---------------------------------------
-    t = sel(df, "tcp_stream").assign(snd=lambda d: d.cpu_local_pct * N / 100,
-                                     rcv=lambda d: d.cpu_remote_pct * N / 100)
-    w = sel(df, "ib_write_bw").assign(snd=lambda d: d.cpu_local_pct * N / 100)
-    cpu = {"tcp_snd": stats(t, "snd"), "tcp_rcv": stats(t, "rcv"), "rdma_snd": stats(w, "snd")}
-    fig, ax = plt.subplots(figsize=(7.5, 4.5))
-    line(ax, cpu["tcp_rcv"], C["tcp"], "TCP receiver", ls="--", marker="v")
-    line(ax, cpu["tcp_snd"], C["tcp"], "TCP sender")
-    line(ax, cpu["rdma_snd"], C["write"], "RDMA write sender (busy-poll)", marker="^")
-    ax.set_ylim(bottom=0)
-    size_axis(ax, sizes)
-    ax.set_ylabel("CPU cores busy")
-    ax.set_title("CPU cost during throughput tests", loc="left", color=TEXT)
-    ax.legend(loc="upper left", fontsize=9)
+    # ---- 3. CPU during throughput tests (small multiples: sender | receiver) ----
+    P = [("tcp", "tcp_stream", "TCP", C["tcp"], "-", "o"),
+         ("write", "ib_write_bw", "RDMA write (busy-poll)", C["write"], "-", "^"),
+         ("send_ev", "ib_send_ev_bw", "RDMA send (events)", C["send"], ":", "s")]
+    cpu = {}
+    for k, t, *_ in P:
+        if has(df, t):
+            d = sel(df, t)
+            cpu[k] = {"snd": stats(d, "snd"),
+                      "rcv": stats(d, "rcv") if d["rcv"].notna().any() else None}
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.4), sharey=True)
+    for ax, side, title in ((axes[0], "snd", "Sender (client)"), (axes[1], "rcv", "Receiver (server)")):
+        for k, t, label, col, ls, mk in P:
+            if k in cpu and cpu[k][side] is not None:
+                line(ax, cpu[k][side], col, label, ls=ls, marker=mk)
+        size_axis(ax, sizes)
+        ax.set_title(title, loc="left", color=TEXT, fontsize=10)
+    axes[0].set_ylabel("CPU cores busy")
+    axes[0].set_ylim(bottom=0)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, fontsize=9, bbox_to_anchor=(0.5, -0.1))
+    fig.suptitle("CPU cost during throughput tests (lower is better)", x=0.06, ha="left", color=TEXT)
     fig.savefig(figs / "cpu_vs_size.png"); plt.close(fig)
 
-    md += ["\n## CPU during throughput tests (cores busy, system-wide)\n",
-           "RDMA sender figure is perftest's default busy-polling loop (≈ one core spinning), "
-           "not the cost of moving data; perftest does not report the passive RDMA receiver.\n",
-           "| Size | TCP sender | TCP receiver | RDMA write sender (poll) |",
-           "|---|---|---|---|"]
+    md += ["\n## CPU during throughput tests (cores busy)\n",
+           "Busy-poll RDMA spins one core by design; event mode sleeps until the NIC signals "
+           "completions, so it shows the cost of the data path.\n",
+           "| Size | " + " | ".join(f"{label} sender | {label} receiver"
+                                    for k, t, label, *_ in P if k in cpu) + " |",
+           "|---" * (1 + 2 * len(cpu)) + "|"]
     for s in sizes:
-        md.append(f"| {size_label(s)} | {fmt(cpu['tcp_snd'].loc[s,'mean'], cpu['tcp_snd'].loc[s,'ci'])}"
-                  f" | {fmt(cpu['tcp_rcv'].loc[s,'mean'], cpu['tcp_rcv'].loc[s,'ci'])}"
-                  f" | {fmt(cpu['rdma_snd'].loc[s,'mean'], cpu['rdma_snd'].loc[s,'ci'])} |")
+        cells = []
+        for k, *_ in P:
+            if k in cpu:
+                cells += [fmt(cpu[k]["snd"], s), fmt(cpu[k]["rcv"], s)]
+        md.append(f"| {size_label(s)} | " + " | ".join(cells) + " |")
 
-    # ---- 4. Parallel flows -----------------------------------------------------
-    ip = sel(df, "iperf3", "streams")
-    qp = sel(df, "ib_write_bw", "qps")
-    if len(ip) and len(qp):
-        par = {"tcp": stats(ip, "bw_gbps"), "write": stats(qp, "bw_gbps")}
-        ipc = {"snd": stats(ip, "cpu_local_pct"), "rcv": stats(ip, "cpu_remote_pct")}
-        ns = sorted(ip.value.unique())
+    # ---- 4. Parallel flows ----------------------------------------------------
+    F = [("tcp", "iperf3", "TCP, one iperf3 process per flow", C["tcp"], "-", "o"),
+         ("tcp1", "iperf3_single", "TCP, single iperf3 process (-P)", C["tcp"], ":", "o"),
+         ("write", "ib_write_bw", "RDMA write QPs (64 KB)", C["write"], "-", "^")]
+    par = {}
+    for k, t, *_ in F:
+        param = "qps" if t == "ib_write_bw" else "streams"
+        if has(df, t, param):
+            d = sel(df, t, param)
+            par[k] = {"bw": stats(d, "bw_gbps"), "snd": stats(d, "snd"),
+                      "rcv": stats(d, "rcv") if d["rcv"].notna().any() else None}
+    if par:
+        ns = sorted(next(iter(par.values()))["bw"].index)
         fig, ax = plt.subplots(figsize=(7.5, 4.5))
         ax.axhline(LINE_RATE, color=TEXT2, ls=":", lw=1.2)
-        line(ax, par["tcp"], C["tcp"], "TCP (iperf3 streams)")
-        line(ax, par["write"], C["write"], "RDMA write (QPs, 64 KB)", marker="^")
+        for k, t, label, col, ls, mk in F:
+            if k in par:
+                line(ax, par[k]["bw"], col, label, ls=ls, marker=mk)
         ax.set_xscale("log", base=2); ax.set_xticks(ns); ax.set_xticklabels(ns); ax.minorticks_off()
-        ax.set_xlabel("Parallel TCP streams / RDMA queue pairs")
+        ax.set_xlabel("Parallel TCP flows / RDMA queue pairs")
         ax.set_ylim(0, 27); ax.set_ylabel("Aggregate throughput (Gbit/s)")
         ax.set_title("Throughput with parallel flows", loc="left", color=TEXT)
         ax.legend(loc="lower left", fontsize=9)
         fig.savefig(figs / "parallel_flows.png"); plt.close(fig)
 
-        md += ["\n## Parallel flows (Gbit/s)\n",
-               "iperf3 CPU is per-process (100% = one core).\n",
-               "| Flows | TCP (iperf3) | RDMA write (64 KB) | iperf3 sender CPU % | iperf3 receiver CPU % |",
-               "|---|---|---|---|---|"]
+        md += ["\n## Parallel flows\n",
+               "| Flows | " + " | ".join(f"{label} Gbit/s | sender cores | receiver cores"
+                                        for k, t, label, *_ in F if k in par) + " |",
+               "|---" * (1 + 3 * len(par)) + "|"]
         for n in ns:
-            md.append(f"| {n} | {fmt(par['tcp'].loc[n,'mean'], par['tcp'].loc[n,'ci'])}"
-                      f" | {fmt(par['write'].loc[n,'mean'], par['write'].loc[n,'ci'])}"
-                      f" | {fmt(ipc['snd'].loc[n,'mean'], ipc['snd'].loc[n,'ci'], 1)}"
-                      f" | {fmt(ipc['rcv'].loc[n,'mean'], ipc['rcv'].loc[n,'ci'], 1)} |")
+            cells = []
+            for k, *_ in F:
+                if k in par:
+                    cells += [fmt(par[k]["bw"], n), fmt(par[k]["snd"], n), fmt(par[k]["rcv"], n)]
+            md.append(f"| {n} | " + " | ".join(cells) + " |")
 
     (resdir / "report_tables.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"figures -> {figs}\ntables  -> {resdir / 'report_tables.md'}")

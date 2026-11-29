@@ -11,9 +11,22 @@ Raw filenames follow  <transport>__<test>__<param>__r<rep>.<ext>
 where <param> is s<bytes> (message size), P<n> (TCP streams) or q<n> (RDMA QPs).
 
 Units (normalised so TCP and RDMA are directly comparable):
-  latency  -> microseconds, ONE-WAY (netperf RTT is halved; perftest already reports RTT/2)
+  latency   -> microseconds, ONE-WAY for netperf TCP_RR (RTT halved) and for
+               ib_send_lat / ib_write_lat (perftest reports RTT/2).
+               ib_read_lat is a full round trip by nature (request out, data back)
+               and perftest reports it unhalved; label it as such.
   bandwidth -> Gbit/s
-  cpu      -> percent as reported by the tool (see README for caveats)
+  cpu       -> two measurements, both in CORES BUSY (1.0 = one logical CPU):
+     cpu_client_cores / cpu_server_cores
+               the primary, like-for-like figure: /proc/stat sampled on both ends
+               immediately before and after each test (<log>.cpu sidecar, written by
+               cpusnap.sh). Same method for every tool; includes kernel/softirq time.
+     cpu_tool_local_cores / cpu_tool_remote_cores
+               what each tool reports, converted to cores. netperf -c/-C and perftest
+               --cpu_util are system-wide percentages (x ncpu / 100); iperf3 reports
+               per-process percentages (/ 100), which miss softirq work done outside
+               the process. Kept for cross-checking only.
+  The raw tool percentages are kept as cpu_local_pct / cpu_remote_pct.
 """
 import json
 import math
@@ -44,7 +57,7 @@ def fnum(x):
 
 
 def parse_tcp(test, text):
-    if test == "iperf3":
+    if test.startswith("iperf3"):  # iperf3 (one process per flow, merged) or iperf3_single
         j = json.loads(text)
         end = j["end"]
         return {
@@ -85,9 +98,52 @@ def parse_perftest(test, text):
     return r
 
 
+def parse_cpu_sidecar(path):
+    """Cores busy on each end between the 'begin' and 'end' /proc/stat snapshots."""
+    snaps = {}
+    for line in path.read_text().split("\n"):
+        f = line.split()
+        if len(f) == 11:  # role phase ncpu user nice system idle iowait irq softirq steal
+            snaps[(f[0], f[1])] = [int(x) for x in f[2:]]
+    out = {}
+    for role in ("client", "server"):
+        b, e = snaps.get((role, "begin")), snaps.get((role, "end"))
+        if not b or not e:
+            continue
+        d = [y - x for x, y in zip(b[1:], e[1:])]
+        total, idle = sum(d), d[3] + d[4]  # idle + iowait
+        if total > 0:
+            out[f"cpu_{role}_cores"] = (total - idle) / total * e[0]
+            out[f"ncpu_{role}"] = e[0]
+    return out
+
+
+def ncpu_from_env(path):
+    try:
+        m = re.search(r"^CPU\(s\):\s+(\d+)", path.read_text(), re.M)
+        return int(m.group(1))
+    except (OSError, AttributeError):
+        return math.nan
+
+
+def tool_cores(rec, n_client, n_server):
+    """Convert the tool's own CPU percentages to cores busy."""
+    if rec["test"].startswith("iperf3"):  # per-process percent: 100 = one core
+        sc, rc = 1 / 100, 1 / 100
+    else:                                 # netperf / perftest: percent of the whole machine
+        sc, rc = n_client / 100, n_server / 100
+    for src, dst, k in (("cpu_local_pct", "cpu_tool_local_cores", sc),
+                        ("cpu_remote_pct", "cpu_tool_remote_cores", rc)):
+        v = rec.get(src)
+        if v is not None and not (isinstance(v, float) and math.isnan(v)):
+            rec[dst] = v * k
+
+
 def main(resdir):
     resdir = Path(resdir)
     records, failures = [], []
+    env_nc = ncpu_from_env(resdir / "env_client.txt")
+    env_ns = ncpu_from_env(resdir / "env_server.txt")
     for f in sorted((resdir / "raw").glob("*")):
         m = NAME_RE.match(f.name)
         if not m:
@@ -103,17 +159,22 @@ def main(resdir):
             failures.append(f.name)
             continue
         param_name = {"s": "size", "P": "streams", "q": "qps"}[meta["param"]]
-        records.append({
-            "transport": meta["transport"], "test": meta["test"],
-            "param": param_name, "value": int(meta["value"]),
-            "rep": int(meta["rep"]), **r})
+        rec = {"transport": meta["transport"], "test": meta["test"],
+               "param": param_name, "value": int(meta["value"]),
+               "rep": int(meta["rep"]), **r}
+        side = f.with_name(f.name + ".cpu")
+        if side.exists():
+            rec.update(parse_cpu_sidecar(side))
+        tool_cores(rec, rec.get("ncpu_client", env_nc), rec.get("ncpu_server", env_ns))
+        rec.pop("ncpu_client", None); rec.pop("ncpu_server", None)
+        records.append(rec)
 
     if not records:
         sys.exit(f"no parsable results in {resdir}/raw")
     df = pd.DataFrame(records)
     df.to_csv(resdir / "results.csv", index=False)
 
-    metrics = [c for c in df.columns if c.endswith(("_us", "_gbps", "_pct", "_mpps", "_per_s"))]
+    metrics = [c for c in df.columns if c.endswith(("_us", "_gbps", "_pct", "_mpps", "_per_s", "_cores"))]
     g = df.groupby(["transport", "test", "param", "value"])[metrics]
     summ = g.agg(["mean", "std", "median", "count"])
     # 95% CI half-width using Student's t

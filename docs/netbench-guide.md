@@ -7,14 +7,16 @@ profile.py              CloudLab profile (2+ bare-metal nodes, private LAN 10.10
 setup.sh                runs on boot: installs perftest, netperf, iperf3, rdma-core; tunes nodes
 scripts/config.sh       every knob (sizes, reps, duration, core pinning) in one place
 scripts/run_all.sh      entry point: env snapshot → TCP → RDMA → parse
-scripts/run_tcp.sh      netperf TCP_RR (latency), TCP_STREAM (throughput), iperf3 -P (scaling)
-scripts/run_rdma.sh     perftest ib_{send,write,read}_{lat,bw}, ib_write_bw -q (QP scaling)
+scripts/run_tcp.sh      netperf TCP_RR (latency), TCP_STREAM (throughput), iperf3 one process per flow (scaling)
+scripts/run_rdma.sh     perftest ib_{send,write,read}_{lat,bw}, event-mode ib_send_{lat,bw} -e, ib_write_bw -q (QP scaling)
+scripts/cpusnap.sh      /proc/stat snapshot; bracketed around every test on both ends (lib.sh: cpu_mark)
 scripts/detect_rdma.sh  experiment IP -> RDMA dev/port/RoCE v2 GID (stock tools, cross-checked)
 scripts/preflight.sh    verifies route, addresses, RDMA ports, link layer, MTU before any run
 scripts/inventory.sh    read-only per-node inventory for the project log
 scripts/bringup.sh      one recorded ib_write_bw validation with explicit -d/-i/-x
 scripts/env_snapshot.sh records hardware/driver/sysctl state alongside every run
 analysis/parse_results.py  raw logs → results.csv (every rep) + summary.csv (mean/std/CI)
+analysis/make_figures.py   results.csv → figures/*.png + report_tables.md (run automatically)
 ```
 
 ## Getting started (bring-up first, then the pipeline)
@@ -57,12 +59,15 @@ nodes they normally coincide; preflight warns if not, and both are recorded.
 
 ## Methodology notes (put these in the report)
 
-- **Latency is normalised to one-way.** perftest reports `t_typical` as RTT/2, while netperf TCP_RR reports full RTT. The parser halves netperf latencies so the columns are comparable. Say so explicitly in your methodology chapter.
+- **Latency is normalised to one-way.** perftest reports `t_typical` as RTT/2 for `ib_send_lat` and `ib_write_lat`, while netperf TCP_RR reports full RTT; the parser halves netperf latencies so the columns are comparable. `ib_read_lat` is different: an RDMA read is a round trip by nature (request out, data back), and perftest reports it unhalved. Label it as a round trip, and say all this explicitly in your methodology chapter.
 - **perftest's `t_typical` is the median.** The parser maps it to `lat_p50_us`.
-- **CPU figures are not like-for-like yet.** netperf `-c/-C` measures whole-system utilisation. perftest `--cpu_util` reports client-side CPU over the test duration. RDMA latency tests busy-poll, so they show about 100% of one core by design. That is a real finding worth discussing, not an error. For a cleaner comparison, run `mpstat -P ALL 1` alongside both transports. That's a good next improvement.
-- **Noise control:** both ends are pinned to the core set by `CORE`, the CPU governor is set to `performance`, and irqbalance is stopped. Pick a core on the NIC's NUMA node (see `env_*.txt`, `numactl --hardware`, and `/sys/class/net/<if>/device/numa_node`).
+- **CPU is measured the same way for every test.** `cpusnap.sh` snapshots `/proc/stat` on both ends immediately before and after each measured command; the parser turns the difference into *cores busy* (`cpu_client_cores`, `cpu_server_cores`). This includes kernel and softirq time, where most TCP receive work happens.
+- **The tools' own CPU figures are not comparable with each other**, and are kept only for cross-checking (`cpu_tool_*_cores`). netperf `-c/-C` and perftest `--cpu_util` are percentages of the whole machine (3.13% on 32 CPUs = one core); iperf3's `host_total`/`remote_total` are per-process percentages (100% = one core) and miss softirq work done outside the process. In the 29 Nov run, the iperf3 receiver reported 5.9% with one stream but 99% with two, so it is not a reliable measure of TCP stack cost.
+- **Busy-poll vs events.** perftest busy-polls by default, so every RDMA test charges one core spinning regardless of load. That is the latency-optimised mode, not the cost of moving data. The event-mode tests (`ib_send_ev_lat`, `ib_send_ev_bw`: perftest `-e`) sleep until the NIC signals completions; compare their CPU with TCP for the overhead argument, and their latency with busy-poll for the cost of interrupts. perftest cannot combine `-e` with `-D`, so event-mode bandwidth uses an iteration count (`EV_BYTES`, `EV_MAX_ITERS` in `config.sh`).
+- **Noise control:** both ends are pinned to the core set by `CORE` and irqbalance is stopped. `setup.sh` also sets the `performance` CPU governor *where the node exposes cpufreq*; c6525-25g nodes do not (the governor section of `env_*.txt` is empty), so frequency scaling is under firmware control there. Record that in the methodology. Pick a core on the NIC's NUMA node (see `env_*.txt`, `numactl --hardware`, and `/sys/class/net/<if>/device/numa_node`).
+- **Multi-flow TCP uses one iperf3 process per flow.** iperf3 before 3.16 (Ubuntu 22.04 ships 3.9) is single-threaded, so one process with `-P` saturates a core: in the 29 Nov run its receiver sat at 99% of a core with ≥2 streams and aggregate throughput fell from 22.6 to 20.9 Gb/s as streams were added. `run_tcp.sh` now starts one server per port (`IPERF_PORT`..) and one client per flow, and merges them. The old single-process test is kept as `iperf3_single` (`IPERF_SINGLE=1`) to show the tool bottleneck; on 100 GbE the difference will be much larger.
 - **Repetitions:** the default is 5 reps per point, and `summary.csv` gives a 95% CI. Report the median and p99 for latency, not just the mean.
-- **Provenance:** every run saves `run_info.txt` (config + git commit) and `env_client.txt`/`env_server.txt`. Commit your code before each real run so results map to a version.
+- **Provenance:** every run saves `run_info.txt` (config, git commit, and any files that differ from that commit) and `env_client.txt`/`env_server.txt`. Commit your code before each real run so results map to a version; `git_uncommitted_files=0` in `run_info.txt` confirms it.
 
 ## Known things to check on first run
 
@@ -75,6 +80,6 @@ nodes they normally coincide; preflight warns if not, and both are recorded.
 ## Suggested next steps
 
 1. Get `--quick` passing end to end, then commit a baseline full run.
-2. Add a plotting script, e.g. latency vs message size (log-x) and bandwidth vs size per transport, with CI error bars.
-3. Add `mpstat`-based CPU measurement so the CPU overhead comparison is fair.
+2. ~~Plotting script~~ (done: `make_figures.py`).
+3. ~~Like-for-like CPU measurement~~ (done: `cpusnap.sh`).
 4. Scalability: you could add multi-client tests (more nodes, `nodes` parameter) beyond streams/QPs.

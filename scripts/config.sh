@@ -22,3 +22,16 @@ fi
 : "${RDMA_LAT_TESTS:=ib_send_lat ib_write_lat ib_read_lat}"
 : "${RDMA_BW_TESTS:=ib_send_bw ib_write_bw ib_read_bw}"
 : "${RDMA_TCP_PORT:=18515}"        # perftest's out-of-band TCP port (its -p flag)
+
+# Event-driven (interrupt) RDMA tests, for a fair CPU comparison with TCP.
+# perftest busy-polls by default; -e sleeps on a completion channel instead.
+# perftest cannot combine -e with -D, so bandwidth runs use an iteration count:
+# iters = clamp(EV_BYTES / size, LAT_ITERS, EV_MAX_ITERS)  (~8 s per size at 25 GbE)
+: "${RDMA_EV:=1}"                  # 0 to skip the event-mode tests
+: "${EV_BYTES:=25000000000}"
+: "${EV_MAX_ITERS:=2000000}"
+
+# TCP multi-flow: one iperf3 process per flow on consecutive ports, because
+# iperf3 < 3.16 is single-threaded and one process saturates a core.
+: "${IPERF_PORT:=5201}"
+: "${IPERF_SINGLE:=1}"             # also run the old single-process -P test, for comparison
