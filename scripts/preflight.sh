@@ -35,8 +35,8 @@ else bad "$SERVER_IP is not an address on $SERVER_HOST"; fi
 ping -c 3 -q "$SERVER_IP" >/dev/null 2>&1 && ok "ping $SERVER_IP" || bad "ping $SERVER_IP failed"
 
 # 5. RDMA device/port/GID on both sides, with each side's own GID index
-c=$("$REPO_DIR/scripts/detect_rdma.sh" "$CLIENT_IP" --verbose 2>&1 | tee /dev/stderr | tail -1)
-s=$(ssh_s "$REPO_DIR/scripts/detect_rdma.sh $SERVER_IP --verbose" 2>&1 | tee /dev/stderr | tail -1)
+c=$("$REPO_DIR/scripts/detect_rdma.sh" "$CLIENT_IP" --verbose)
+s=$(ssh_s "$REPO_DIR/scripts/detect_rdma.sh $SERVER_IP --verbose")
 read -r cdev cport cgid cgv cll <<<"$c"
 read -r sdev sport sgid sgv sll <<<"$s"
 echo "  client: dev=$cdev port=$cport gid_idx=$cgid gid=$cgv link=$cll"
