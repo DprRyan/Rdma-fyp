@@ -1,0 +1,25 @@
+sockperf: [2;35m== version #3.7-no.git == [0m
+sockperf[CLIENT] send on:sockperf: using recvfrom() to block on socket(s)
+
+[ 0] IP = 10.10.1.1       PORT = 11111 # TCP
+sockperf: Warmup stage (sending a few dummy messages)...
+sockperf: Starting test...
+sockperf: Test end (interrupted by timer)
+sockperf: Test ended
+sockperf: [Total Run] RunTime=30.000 sec; Warm up time=400 msec; SentMessages=891953; ReceivedMessages=891952
+sockperf: ========= Printing statistics for Server No: 0
+sockperf: [Valid Duration] RunTime=29.550 sec; SentMessages=878571; ReceivedMessages=878571
+sockperf: [2;35m====> avg-latency=16.795 (std-dev=0.691)[0m
+sockperf: # dropped messages = 0; # duplicated messages = 0; # out-of-order messages = 0
+sockperf: Summary: Latency is 16.795 usec
+sockperf: [2;35mTotal 878571 observations[0m; each percentile contains 8785.71 observations
+sockperf: ---> <MAX> observation =   71.659
+sockperf: ---> percentile 99.999 =   35.967
+sockperf: ---> percentile 99.990 =   28.743
+sockperf: ---> percentile 99.900 =   20.909
+sockperf: ---> percentile 99.000 =   18.805
+sockperf: ---> percentile 90.000 =   17.723
+sockperf: ---> percentile 75.000 =   17.162
+sockperf: ---> percentile 50.000 =   16.576
+sockperf: ---> percentile 25.000 =   16.355
+sockperf: ---> <MIN> observation =   15.373

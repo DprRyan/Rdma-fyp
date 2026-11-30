@@ -1,0 +1,54 @@
+== host
+node1.rdma-100g.surrey-rdma-fyp-pg0.utah.cloudlab.us
+2026-11-30T08:13:22-07:00
+== kernel
+Linux node1.rdma-100g.surrey-rdma-fyp-pg0.utah.cloudlab.us 5.15.0-203-generic #213-Ubuntu SMP Fri Oct 23 13:21:06 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+== os
+Ubuntu 22.04.2 LTS
+== link
+	Speed: 100000Mb/s
+	Duplex: Full
+== mtu
+mtu 9000
+== nic
+driver: mlx5_core
+version: 5.15.0-203-generic
+firmware-version: 16.28.4512 (DEL0000000004)
+expansion-rom-version: 
+bus-info: 0000:41:00.0
+supports-statistics: yes
+supports-test: yes
+supports-eeprom-access: no
+supports-register-dump: no
+supports-priv-flags: yes
+== rdma
+link mlx5_0/1 state ACTIVE physical_state LINK_UP netdev eno33np0 
+link mlx5_1/1 state DOWN physical_state DISABLED netdev eno34np1 
+link mlx5_2/1 state ACTIVE physical_state LINK_UP netdev enp65s0f0np0 
+link mlx5_3/1 state DOWN physical_state DISABLED netdev enp65s0f1np1 
+== devinfo
+hca_id:	mlx5_2
+	transport:			InfiniBand (0)
+	fw_ver:				16.28.4512
+	node_guid:			0c42:a103:008c:dd14
+	sys_image_guid:			0c42:a103:008c:dd14
+	vendor_id:			0x02c9
+	vendor_part_id:			4121
+	hw_ver:				0x0
+	board_id:			DEL0000000004
+	phys_port_cnt:			1
+		port:	1
+			state:			PORT_ACTIVE (4)
+			max_mtu:		4096 (5)
+			active_mtu:		4096 (5)
+			sm_lid:			0
+			port_lid:		0
+			port_lmc:		0x00
+			link_layer:		Ethernet
+
+== gid3
+0000:0000:0000:0000:0000:ffff:0a0a:0102
+== perftest
+ii  perftest       4.4+0.37-1   amd64        Infiniband verbs performance tests
+== iperf3
+iperf 3.9 (cJSON 1.7.13)

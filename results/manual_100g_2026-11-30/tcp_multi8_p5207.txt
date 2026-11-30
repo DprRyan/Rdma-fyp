@@ -1,0 +1,39 @@
+Connecting to host 10.10.1.1, port 5207
+[  5] local 10.10.1.2 port 47889 connected to 10.10.1.1 port 5207
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  1.73 GBytes  14.8 Gbits/sec  337   1.97 MBytes       
+[  5]   1.00-2.00   sec  1.78 GBytes  15.3 Gbits/sec  368   1.11 MBytes       
+[  5]   2.00-3.00   sec  1.68 GBytes  14.4 Gbits/sec  287   1.24 MBytes       
+[  5]   3.00-4.00   sec  1.62 GBytes  13.9 Gbits/sec  185   1.77 MBytes       
+[  5]   4.00-5.00   sec  1.66 GBytes  14.2 Gbits/sec  130   2.29 MBytes       
+[  5]   5.00-6.00   sec  1.66 GBytes  14.2 Gbits/sec  342    891 KBytes       
+[  5]   6.00-7.00   sec  1.65 GBytes  14.2 Gbits/sec  270   1.90 MBytes       
+[  5]   7.00-8.00   sec  1.67 GBytes  14.4 Gbits/sec  271   2.14 MBytes       
+[  5]   8.00-9.00   sec  1.65 GBytes  14.2 Gbits/sec  211   2.30 MBytes       
+[  5]   9.00-10.00  sec  1.67 GBytes  14.4 Gbits/sec  340   1.55 MBytes       
+[  5]  10.00-11.00  sec  1.67 GBytes  14.4 Gbits/sec  281   1.94 MBytes       
+[  5]  11.00-12.00  sec  1.71 GBytes  14.7 Gbits/sec  262   1.78 MBytes       
+[  5]  12.00-13.00  sec  1.66 GBytes  14.3 Gbits/sec  208   2.27 MBytes       
+[  5]  13.00-14.00  sec  1.63 GBytes  14.0 Gbits/sec  266   1.10 MBytes       
+[  5]  14.00-15.00  sec  1.67 GBytes  14.3 Gbits/sec  173   2.25 MBytes       
+[  5]  15.00-16.00  sec  1.61 GBytes  13.8 Gbits/sec  228   1.31 MBytes       
+[  5]  16.00-17.00  sec  1.66 GBytes  14.2 Gbits/sec  249   2.26 MBytes       
+[  5]  17.00-18.00  sec  1.64 GBytes  14.1 Gbits/sec  233   1.84 MBytes       
+[  5]  18.00-19.00  sec  1.61 GBytes  13.8 Gbits/sec  123   1.02 MBytes       
+[  5]  19.00-20.00  sec  1.40 GBytes  12.1 Gbits/sec  259   1.73 MBytes       
+[  5]  20.00-21.00  sec  1.39 GBytes  12.0 Gbits/sec  263   2.49 MBytes       
+[  5]  21.00-22.00  sec  1.61 GBytes  13.8 Gbits/sec  346   1.66 MBytes       
+[  5]  22.00-23.00  sec  1.64 GBytes  14.1 Gbits/sec  323   1.83 MBytes       
+[  5]  23.00-24.00  sec  1.65 GBytes  14.1 Gbits/sec  329   2.82 MBytes       
+[  5]  24.00-25.00  sec  1.58 GBytes  13.6 Gbits/sec  324   1.25 MBytes       
+[  5]  25.00-26.00  sec  1.61 GBytes  13.8 Gbits/sec  229   2.25 MBytes       
+[  5]  26.00-27.00  sec  1.64 GBytes  14.1 Gbits/sec  151   2.16 MBytes       
+[  5]  27.00-28.00  sec  1.63 GBytes  14.0 Gbits/sec  151   2.28 MBytes       
+[  5]  28.00-29.00  sec  1.66 GBytes  14.2 Gbits/sec  155   2.27 MBytes       
+[  5]  29.00-30.00  sec  1.42 GBytes  12.2 Gbits/sec  243   1.85 MBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-30.00  sec  48.8 GBytes  14.0 Gbits/sec  7537             sender
+[  5]   0.00-30.04  sec  48.8 GBytes  14.0 Gbits/sec                  receiver
+
+iperf Done.
