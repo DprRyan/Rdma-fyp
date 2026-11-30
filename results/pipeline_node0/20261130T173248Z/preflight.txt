@@ -1,0 +1,20 @@
+== preflight: node0.rdma-100g.surrey-rdma-fyp-pg0.utah.cloudlab.us -> node1 (10.10.1.2)
+  OK    local experiment IP derived from route: 10.10.1.1
+  route: 10.10.1.2 dev enp65s0f0np0 src 10.10.1.1 uid 20001 \    cache 
+  OK    route uses experiment interface enp65s0f0np0 (control net is eno33np0)
+  OK    10.10.1.2 is configured on node1
+  OK    ping 10.10.1.2
+[detect] step 1: 10.10.1.1 is on netdev enp65s0f0np0
+[detect] step 2: rdma link mlx5_2/1 -> enp65s0f0np0 (state ACTIVE)
+[detect] step 3: sysfs GID[3] = 0000:0000:0000:0000:0000:ffff:0a0a:0101 (RoCE v2)
+[detect] step 4: ibv_devinfo confirms GID[3] -> 10.10.1.1, RoCE v2
+[detect] step 1: 10.10.1.2 is on netdev enp65s0f0np0
+[detect] step 2: rdma link mlx5_2/1 -> enp65s0f0np0 (state ACTIVE)
+[detect] step 3: sysfs GID[3] = 0000:0000:0000:0000:0000:ffff:0a0a:0102 (RoCE v2)
+[detect] step 4: ibv_devinfo confirms GID[3] -> 10.10.1.2, RoCE v2
+  client: dev=mlx5_2 port=1 gid_idx=3 gid=0000:0000:0000:0000:0000:ffff:0a0a:0101 link=Ethernet
+  server: dev=mlx5_2 port=1 gid_idx=3 gid=0000:0000:0000:0000:0000:ffff:0a0a:0102 link=Ethernet
+  OK    same link layer on both ends (Ethernet)
+  OK    RoCE v2 GID index matches on both ends (3)
+  OK    MTU 9000 on both ends
+== preflight PASSED

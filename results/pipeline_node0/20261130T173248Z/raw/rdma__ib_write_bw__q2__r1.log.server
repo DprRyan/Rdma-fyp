@@ -1,0 +1,31 @@
+
+************************************
+* Waiting for client to connect... *
+************************************
+---------------------------------------------------------------------------------------
+                    RDMA_Write BW Test
+ Dual-port       : OFF		Device         : mlx5_2
+ Number of qps   : 2		Transport type : IB
+ Connection type : RC		Using SRQ      : OFF
+ PCIe relax order: ON
+ ibv_wr* API     : ON
+ CQ Moderation   : 1
+ Mtu             : 4096[B]
+ Link type       : Ethernet
+ GID index       : 3
+ Max inline data : 0[B]
+ rdma_cm QPs	 : OFF
+ Data ex. method : Ethernet
+---------------------------------------------------------------------------------------
+ local address: LID 0000 QPN 0x016b PSN 0x276e2 RKey 0x180337 VAddr 0x007f4c90d05000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ local address: LID 0000 QPN 0x016c PSN 0x71875b RKey 0x180337 VAddr 0x007f4c90d15000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x016b PSN 0xd21802 RKey 0x180337 VAddr 0x007f29563b1000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ remote address: LID 0000 QPN 0x016c PSN 0x1be1fb RKey 0x180337 VAddr 0x007f29563c1000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+---------------------------------------------------------------------------------------
+ #bytes     #iterations    BW peak[Gb/sec]    BW average[Gb/sec]   MsgRate[Mpps]    CPU_Util[%]
+ 65536      1121700          0.00               98.01  		   0.186938	    0.00
+---------------------------------------------------------------------------------------

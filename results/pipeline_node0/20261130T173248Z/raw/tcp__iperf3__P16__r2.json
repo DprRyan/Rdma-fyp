@@ -1,0 +1,15 @@
+{
+  "processes": 16,
+  "end": {
+    "sum_received": {
+      "bits_per_second": 98334737464.04884
+    },
+    "sum_sent": {
+      "retransmits": 22
+    },
+    "cpu_utilization_percent": {
+      "host_total": 307.6505541913541,
+      "remote_total": 125.83127754728862
+    }
+  }
+}

@@ -1,0 +1,84 @@
+---------------------------------------------------------------------------------------
+                    RDMA_Write BW Test
+ Dual-port       : OFF		Device         : mlx5_2
+ Number of qps   : 16		Transport type : IB
+ Connection type : RC		Using SRQ      : OFF
+ PCIe relax order: ON
+ ibv_wr* API     : ON
+ TX depth        : 128
+ CQ Moderation   : 1
+ Mtu             : 4096[B]
+ Link type       : Ethernet
+ GID index       : 3
+ Max inline data : 0[B]
+ rdma_cm QPs	 : OFF
+ Data ex. method : Ethernet
+---------------------------------------------------------------------------------------
+ local address: LID 0000 QPN 0x01d8 PSN 0xecc9bd RKey 0x180579 VAddr 0x007f3c0eadb000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01d9 PSN 0x151d63 RKey 0x180579 VAddr 0x007f3c0eaeb000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01da PSN 0x19f671 RKey 0x180579 VAddr 0x007f3c0eafb000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01db PSN 0xca136c RKey 0x180579 VAddr 0x007f3c0eb0b000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01dc PSN 0x7f030f RKey 0x180579 VAddr 0x007f3c0eb1b000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01dd PSN 0x401cc5 RKey 0x180579 VAddr 0x007f3c0eb2b000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01de PSN 0xaaff40 RKey 0x180579 VAddr 0x007f3c0eb3b000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01df PSN 0xe76a39 RKey 0x180579 VAddr 0x007f3c0eb4b000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01e0 PSN 0x5249e9 RKey 0x180579 VAddr 0x007f3c0eb5b000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01e1 PSN 0x34bb7 RKey 0x180579 VAddr 0x007f3c0eb6b000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01e2 PSN 0x32dc8f RKey 0x180579 VAddr 0x007f3c0eb7b000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01e3 PSN 0xdf2376 RKey 0x180579 VAddr 0x007f3c0eb8b000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01e4 PSN 0xaf0b2a RKey 0x180579 VAddr 0x007f3c0eb9b000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01e5 PSN 0x93668f RKey 0x180579 VAddr 0x007f3c0ebab000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01e6 PSN 0x3aa9a1 RKey 0x180579 VAddr 0x007f3c0ebbb000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ local address: LID 0000 QPN 0x01e7 PSN 0x16af51 RKey 0x180579 VAddr 0x007f3c0ebcb000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:01
+ remote address: LID 0000 QPN 0x01d8 PSN 0xb1050e RKey 0x180579 VAddr 0x007fb683b32000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01d9 PSN 0x9924e0 RKey 0x180579 VAddr 0x007fb683b42000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01da PSN 0x4774aa RKey 0x180579 VAddr 0x007fb683b52000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01db PSN 0x1c07b1 RKey 0x180579 VAddr 0x007fb683b62000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01dc PSN 0x760270 RKey 0x180579 VAddr 0x007fb683b72000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01dd PSN 0x47ff12 RKey 0x180579 VAddr 0x007fb683b82000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01de PSN 0x538809 RKey 0x180579 VAddr 0x007fb683b92000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01df PSN 0xda3dce RKey 0x180579 VAddr 0x007fb683ba2000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01e0 PSN 0x2a3e5a RKey 0x180579 VAddr 0x007fb683bb2000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01e1 PSN 0xbfe5d4 RKey 0x180579 VAddr 0x007fb683bc2000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01e2 PSN 0xb288e8 RKey 0x180579 VAddr 0x007fb683bd2000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01e3 PSN 0x1f7b5b RKey 0x180579 VAddr 0x007fb683be2000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01e4 PSN 0x2835ab RKey 0x180579 VAddr 0x007fb683bf2000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01e5 PSN 0x46657c RKey 0x180579 VAddr 0x007fb683c02000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01e6 PSN 0xf6228a RKey 0x180579 VAddr 0x007fb683c12000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+ remote address: LID 0000 QPN 0x01e7 PSN 0x568086 RKey 0x180579 VAddr 0x007fb683c22000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:10:01:02
+---------------------------------------------------------------------------------------
+ #bytes     #iterations    BW peak[Gb/sec]    BW average[Gb/sec]   MsgRate[Mpps]    CPU_Util[%]
+ 65536      1121700          0.00               98.01  		   0.186938	    2.08
+---------------------------------------------------------------------------------------
