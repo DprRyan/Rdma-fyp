@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+# evidence copied off-node before it's sorted into results/
+evidence/
+rdma-bringup-*/
