@@ -15,7 +15,8 @@ fi
 : "${SIZES:=64 256 1024 4096 16384 65536 262144 1048576}"   # bytes
 : "${REPS:=5}"                     # repetitions per data point
 : "${DURATION:=10}"                # seconds, for duration-based tests
-: "${LAT_ITERS:=10000}"            # iterations for RDMA latency tests
+: "${LAT_ITERS:=100000}"           # iterations for RDMA latency tests (>=100k so p99.9
+                                   # is not just t_max: 1k iters leaves one sample in the top 0.1%)
 : "${CORE:=2}"                     # CPU core to pin benchmark processes to
 : "${PARALLEL:=1 2 4 8 16}"        # TCP streams / RDMA QPs for scalability
 
@@ -26,9 +27,10 @@ fi
 # Event-driven (interrupt) RDMA tests, for a fair CPU comparison with TCP.
 # perftest busy-polls by default; -e sleeps on a completion channel instead.
 # perftest cannot combine -e with -D, so bandwidth runs use an iteration count:
-# iters = clamp(EV_BYTES / size, LAT_ITERS, EV_MAX_ITERS)  (~8 s per size at 25 GbE)
+# iters = clamp(EV_BYTES / size, LAT_ITERS, EV_MAX_ITERS)  (~8 s per size at 100 GbE;
+# use EV_BYTES=25000000000 to reproduce the 25 GbE runs)
 : "${RDMA_EV:=1}"                  # 0 to skip the event-mode tests
-: "${EV_BYTES:=25000000000}"
+: "${EV_BYTES:=100000000000}"
 : "${EV_MAX_ITERS:=2000000}"
 
 # TCP multi-flow: one iperf3 process per flow on consecutive ports, because
